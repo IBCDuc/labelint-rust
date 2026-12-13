@@ -6,15 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- COCO files that give one category id to different classes: when `train` says
+  1 is `cat` and `val` says 1 is `dog`, `lint` now reports it
+  (`invalid-reference`) with both names and files. labelint used to take the
+  first file's name for both, so `stats` counted the dogs as cats and `convert`
+  wrote them as `cat` without a warning. Every command now goes by the names.
+  Reported by @piigii (#158).
+
+## [0.13.0] - 2026-12-12
+
 ### Added
 
 - `lint --embed` finds wrong labels without a trained model (new rule
   `suspect-class`). DINOv2-small turns every labelled object, or every image of
   a class folder, into a vector, and labelint reports those that look like
-  another class. In african-wildlife it reports seven boxes, and all seven are
-  wrong; in CIFAR-10 it finds 545 of 600 images moved to a wrong folder. The model runs on the CPU, inside labelint: no Python, no GPU and no
-  other library. labelint does not download the weights (88 MB); it finds them
-  in the Hugging Face cache or takes `--embed-model FILE`.
+  another class. In african-wildlife (before its rebuild of 8 December) it
+  reports seven boxes, and all seven are wrong; in CIFAR-10 it finds 545 of 600
+  images moved to a wrong folder. The model runs on the CPU, inside labelint:
+  no Python, no GPU and no other library. labelint does not download the
+  weights (88 MB); it finds them in the Hugging Face cache or takes
+  `--embed-model FILE`.
 - labelint reads the files of two annotation tools, so mistakes can be found
   before the dataset is exported and corrected where they were made:
   `annotations.xml` of CVAT (for images and for video) and the JSON or JSON-MIN
